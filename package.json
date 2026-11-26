@@ -10,7 +10,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@langchain/core": "^1.5.1",
     "@langchain/openai": "^1.8.5",
-    "dotenv": "^18.0.10"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
   }
 }
