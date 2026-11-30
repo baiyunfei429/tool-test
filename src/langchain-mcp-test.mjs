@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { MultiServerMCPClient } from '@langchain/mcp-adapters';
 import { ChatOpenAI } from '@langchain/openai';
 import chalk from 'chalk';
-import { HumanMessage, ToolMessage } from '@langchain/core/messages';
+import { HumanMessage, ToolMessage, SystemMessage } from '@langchain/core/messages';
 
 const model = new ChatOpenAI({
   modelName: process.env.MODEL_NAME,
@@ -26,10 +26,27 @@ const mcpClient = new MultiServerMCPClient({
 const tools = await mcpClient.getTools();
 const modelWithTools = model.bindTools(tools);
 
+const res = await mcpClient.listResources();
+
+let resourceContent = '';
+for (const [serverName, resources] of Object.entries(res)) {
+  for (const resource of resources) {
+    console.log('serverName, resource.uri:', serverName, resource.uri);
+    const content = await mcpClient.readResource(serverName, resource.uri);
+    console.log('conent:', content);
+    resourceContent += content[0].text;
+  }
+}
+console.log(res);
+
 async function runAgentWithTools(query, maxIterations = 30) {
   const messages = [
+    new SystemMessage(resourceContent),
     new HumanMessage(query)
   ];
+  // const messages = [
+  //   new HumanMessage(query)
+  // ];
 
   for (let i = 0; i < maxIterations; i++) {
     console.log(chalk.bgGreen(`⏳ 正在等待 AI 思考...`));
@@ -60,7 +77,9 @@ async function runAgentWithTools(query, maxIterations = 30) {
   return messages[messages.length - 1].content;
 }
 
-await runAgentWithTools("查一下用户 002 的信息");
-
+// await runAgentWithTools("查一下用户 002 的信息");
+await runAgentWithTools("MCP Server 的使用指南是什么");
 
 await mcpClient.close();
+
+
